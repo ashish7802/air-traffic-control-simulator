@@ -1,155 +1,114 @@
-<div align="center">
-  
-  <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/orbit.svg" width="100" height="100" alt="Levitas Logo" />
+# 📡 Project Aegis ATC
 
-  <h1>Project Levitas</h1>
+### **A Decoupled, Multi-Threaded Air Traffic Control & Airspace Simulation Platform**
 
-  <p><strong>A hardware-accelerated N-Body gravity research platform and aerospace simulation sandbox.</strong></p>
-
-  <p>
-    <img src="https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
-    <img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React" />
-    <img src="https://img.shields.io/badge/Vite-B73BFE?style=flat-square&logo=vite&logoColor=FFD62E" alt="Vite" />
-    <img src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=three.js&logoColor=white" alt="Three.js" />
-    <img src="https://img.shields.io/badge/Web%20Workers-FF5722?style=flat-square&logo=html5&logoColor=white" alt="Web Workers" />
-    <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel" />
-    <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License" />
-  </p>
-
-  <p>
-    <a href="#demo">Live Demo</a> •
-    <a href="#features">Features</a> •
-    <a href="#architecture">Architecture</a> •
-    <a href="#engineering-highlights">Engineering</a> •
-    <a href="#installation">Installation</a>
-  </p>
-</div>
+[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-B73BFE?style=flat-square&logo=vite&logoColor=FFD62E)](https://vitejs.dev/)
+[![HTML5 Canvas](https://img.shields.io/badge/Canvas-60FPS-00f0ff?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API)
+[![Web Workers](https://img.shields.io/badge/Web%20Workers-Off--Thread-orange?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API)
+[![License-MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 
 ---
 
 ## 🚀 Overview
 
-**Project Levitas** is an elite, browser-based physics simulation engine engineered specifically for complex orbital mechanics and high-density gravitational systems. 
+**Project Aegis ATC** is a high-fidelity, browser-based Air Traffic Control simulator designed with professional aviation standards. By offloading mathematical kinematics, conflict detection, weather progression, and emergency states to a dedicated background **Web Worker**, the platform guarantees smooth **60 FPS canvas rendering** even under heavy traffic congestion. 
 
-Moving beyond traditional rigid-body WebGL demonstrations, Levitas implements a bespoke **Velocity Verlet integrator** and a recursive **Barnes-Hut Octree** optimization algorithm, running entirely within a dedicated Web Worker. This decoupled architecture ensures mathematical determinism and numerical stability across millions of calculation steps without degrading main-thread rendering performance.
+![Radar Preview](./public/radar_preview.png)
 
-## 🌐 Demo
+---
 
-**[Launch Live Simulation]((#))** *(Placeholder for deployment URL)*
+## 🏗 System Architecture
 
-<div align="center">
-  <!-- Placeholder for high-quality GIFs/Screenshots -->
-  <img src="https://via.placeholder.com/800x400/1a1a1a/00f0ff?text=Levitas+Simulation+Preview" alt="Levitas Preview" />
-</div>
+The simulator decouples computation from presentation using a highly optimized, typed postMessage protocol:
+
+```mermaid
+graph TD
+    subgraph Browser Main Thread [UI & Rendering]
+        DOM["HTML5 UI / Controls / Flight Strips"]
+        Canvas["Radar Canvas Renderer (60 FPS)"]
+        Bridge["WorkerBridge Interface"]
+    end
+
+    subgraph Web Worker Thread [Simulation Loop @ 1Hz/60Hz]
+        Engine["SimulationEngine (Core Loop)"]
+        Physics["AircraftPhysics (Kinematics & Wind Drift)"]
+        Scenario["ScenarioEngine (Events & Missions)"]
+        Weather["WeatherEngine (Storm Cells & Turbulence)"]
+        Emergency["EmergencyEngine (System Failures)"]
+        Replay["ReplayRecorder (Circular Ring Buffer)"]
+        Incidents["IncidentTracker (Audit Log)"]
+    end
+
+    DOM -- User Command --> Bridge
+    Bridge -- postMessage --> Engine
+    Engine -- state (60Hz) --> Bridge
+    Bridge -- draw --> Canvas
+```
+
+---
+
+## ⚡ Engineering & Performance Polish
+
+Aegis ATC is optimized for modern web performance and memory efficiency:
+- **Zero-Allocation Rendering**: Eliminates mid-run Garbage Collection (GC) stutters by utilizing key-based loops (`for...in`) and reusing vector coordinates instead of creating heap arrays at 60 FPS.
+- **$O(N + C)$ Conflict Pre-indexing**: Pre-calculates active conflicts into a hash map lookup before the aircraft drawing loop, replacing standard $O(N \times C)$ nested array filters.
+- **Lightweight Footprint**: Compiled production bundle size is just **50.5 kB** of JavaScript, with Three.js/React dependencies fully tree-shaken by Vite.
+- **Clean Lifecycles**: A strict `destroy()` protocol cleanly stops active animation loops, disconnects `ResizeObserver` instances, and unbinds canvas listeners to prevent memory leaks during scenario loads.
+
+---
 
 ## ✨ Features
 
-- **Real-Time N-Body Gravity**: Simulates complex multi-body gravitational interactions with strict conservation of momentum.
-- **Barnes-Hut Optimization**: Automatically builds an spatial subdivision Octree to compute forces in $O(N \log N)$ time, enabling the simulation of massive particle clouds and galaxy formations.
-- **Off-Thread Compute Loop**: Physics integration runs in a dedicated Web Worker, preventing heavy mathematical loads from dropping the UI render framerate.
-- **Velocity Verlet Integrator**: Delivers superior energy conservation and numerical stability over long simulation durations compared to standard explicit Euler methods.
-- **Black Hole Mechanics**: Render Event Horizons with extreme tidal thresholds (spaghettification proxy) and customizable gravitational lensing visualizations.
-- **Real-Time Trajectory Prediction**: The engine performs forward-simulation passes asynchronously to visualize deterministic orbital flight paths.
-- **AI Anomaly Detection**: An internal heuristic continuously parses simulation telemetry to automatically log instability warnings and catastrophic capture events.
-- **Telemetry Dashboards**: Live data pipelines inject kinetic/potential energy readouts and center-of-mass vectors directly into DOM-layered charts via Recharts.
-- **Galaxy Sandbox Preset**: Procedurally generate 150+ body parametric spiral galaxies directly from the command UI.
-- **JSON Export / Import**: Fully serialize the simulation vector states to JSON for repeatable experiment analysis.
+*   **Real-time Wind & Weather**: Moving storm cells with turbulence zones. Aircraft experience wind drift, requiring vector corrections to align their ground track with true headings.
+*   **Aviation Emergency Engine**: Simulates engine failures, medical emergencies (PAN-PAN), fuel starvation (MAYDAY), depressurization (triggering automated emergency descent), and radio communications failure (Squawk 7600).
+*   **Circular Replay Buffer**: Configurable timeline playback using a fixed-size ring buffer for deterministic, memory-safe reviews of operational incidents.
+*   **Scenario & Training Subsystem**: 10 prebuilt training missions ranging from beginner arrivals to high-stress, weather-impacted emergencies.
+*   **State Serialization**: Complete export and import of active simulator states and custom scenarios to JSON files.
 
-## 🏗 Architecture
+---
 
-The platform follows a strict, modular separation of concerns designed for high-throughput visualization applications:
+## 🕹 ATC Controls Guide
 
-- **The Engine Layer (`/src/engine`)**: A pure TypeScript Web Worker environment. Handles matrix allocations, integration steps, Octree traversal, and heuristic evaluations.
-- **The Visualizer (`/src/canvas`)**: A React Three Fiber (`@react-three/fiber`) renderer. Consumes state payloads and utilizes `InstancedMesh` alongside `@react-three/postprocessing` (Bloom, Lensing) for hyper-optimized draw calls.
-- **The State Pipeline (`/src/store`)**: Managed via Zustand. It acts as the sync boundary, passing serialized `Float32Array` data and telemetry between the Worker and the DOM.
-- **The Interface (`/src/ui`)**: Aerospace-inspired holographic control overlays, featuring hardware-accelerated metric graphing bypassing standard React diffing where necessary for performance.
+*   **Tactical Vectors**: Select any aircraft to open the control panel. Instruct flights to fly a specific heading, climb/descend to an altitude, or alter speeds.
+*   **Runway Clearance**: Command flights to land, takeoff, or execute a go-around.
+*   **Radar Navigation**: Use mouse wheel to **Zoom**, drag with left click to **Pan**, and double-click to **Reset View**.
+*   **Replay Interface**: Dimmed normal controls lock commands during playback. Use the timeline slider to scrub frames, jump directly using the interactive incident audit log, or toggle playback speed.
 
-## 🛠 Engineering Highlights
+---
 
-- **$O(N \log N)$ Scaling**: Naive $O(N^2)$ gravity simulations choke the browser beyond ~300 bodies. By clustering distant masses using Center of Mass approximations (Barnes-Hut), Levitas effortlessly handles dense stellar clusters.
-- **Deterministic Numerical Stability**: The Velocity Verlet integrator correctly aligns position and acceleration updates, drastically reducing the "energy drift" typical in standard game physics engines, allowing for stable planetary orbits.
-- **Zero-Blocking Architecture**: By utilizing Web Workers, the main UI thread operates exclusively as a dumb rendering client. The physics engine can compute thousands of steps per frame without triggering browser lockup.
-- **Memory Efficiency**: Heavy object instantiations inside the simulation loop are avoided. Force aggregations utilize pre-allocated `Float32Array` buffers to eliminate runtime garbage collection stutter.
+## ⚙️ Installation & Setup
 
-## 💻 Tech Stack
-
-- **Core**: TypeScript, React 18, Web Workers API
-- **Rendering**: Three.js, React Three Fiber, React Three Drei
-- **Post-Processing**: React Three Postprocessing
-- **State & Data**: Zustand, Recharts
-- **Build & Tooling**: Vite, ESLint, TypeScript Compiler
-
-## 📊 Performance Benchmark (Target Metrics)
-
-*Benchmarks captured on standard M1/M2 silicon equivalents (Chrome V8).*
-
-| Simulation Scope | Integrator | Force Calc | Render FPS | Worker Compute |
-| :--- | :--- | :--- | :--- | :--- |
-| **50 Bodies** | Velocity Verlet | Naive $O(N^2)$ | 60 FPS | < 1ms |
-| **500 Bodies** | Velocity Verlet | Barnes-Hut | 60 FPS | ~4ms |
-| **1500 Bodies** | Velocity Verlet | Barnes-Hut | 50-60 FPS | ~12ms |
-
-## ⚙️ Installation
+Ensure you have [Node.js](https://nodejs.org/) installed:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/yourusername/levitas.git
+git clone https://github.com/ashish7802/Levitas.git
+cd Levitas
 
-# 2. Navigate into the directory
-cd levitas
-
-# 3. Install dependencies
+# 2. Install dependencies
 npm install
 
-# 4. Start the Vite development server
+# 3. Start development server
 npm run dev
+
+# 4. Compile optimized production build
+npm run build
 ```
 
-## 🕹 Usage
+---
 
-1. Open `http://localhost:5173`.
-2. Expand the **Spawner** tab on the left dashboard.
-3. Click **Galaxy Sandbox** to initiate a multi-body simulation.
-4. Spawn a **Black Hole** to observe trajectory deviations and AI event warnings.
-5. Use mouse interactions to Pan/Zoom across the 3D space.
+## 📋 Training Scenarios
 
-## 📁 Project Structure
-
-```text
-levitas/
-├── src/
-│   ├── canvas/             # R3F Rendering & Shaders
-│   │   └── SimulationLab/  # 3D Entities, Particle Grids
-│   ├── engine/             # Math & Physics Logic
-│   │   ├── PhysicsEngine.ts# Worker Wrapper & Pipeline
-│   │   └── physics.worker.ts# Barnes-Hut & Integrator
-│   ├── store/              # Zustand State Management
-│   ├── ui/                 # DOM Overlays & Dashboards
-│   ├── App.tsx             # Root Orchestrator
-│   └── main.tsx
-├── public/                 # Static Assets
-├── index.html
-├── vite.config.ts
-├── vercel.json             # Deployment Config
-└── tsconfig.json
-```
-
-## 🗺 Roadmap
-
-- [ ] WebGPU Compute Shader integration for $O(N^2)$ calculations on the GPU.
-- [ ] SharedArrayBuffer implementations for zero-copy state transfers.
-- [ ] Adaptive timestepping (Runge-Kutta 4) for intense close-encounter scenarios.
-- [ ] Dynamic spatial partitioning (Grid vs Octree heuristics).
-
-## 💡 Why This Project?
-
-Project Levitas was engineered as a portfolio piece to demonstrate a deep understanding of full-stack performance optimization, browser architecture, and applied mathematics. It bridges the gap between high-level UI frameworks (React) and low-level performance patterns (Web Workers, Typed Arrays, custom Integrators), proving the capability to architect complex, compute-heavy web applications.
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are highly welcome. 
-Feel free to check the [issues page](#) if you want to contribute.
-
-## 📄 License
-
-This project is [MIT](LICENSE) licensed.
+| Mission | Difficulty | Focus |
+| :--- | :--- | :--- |
+| **1. Normal Traffic Rush** | Beginner | Standard terminal arrivals, departures, and spacing. |
+| **2. Weather Disruption** | Intermediate | Vectoring around sudden wind shifts and visibility degradation. |
+| **3. Emergency Medical** | Intermediate | Managing priority diversion handling (PAN-PAN). |
+| **4. Low Fuel Priority** | Intermediate | Critical landing vectoring for a fuel-starved MAYDAY aircraft. |
+| **5. Radio Failure** | Advanced | Handling a Squawk 7600 flight conforming to standard lost-comm rules. |
+| **6. Runway Incursion** | Advanced | Instantly ordering a go-around on a blocked active runway. |
+| **7. Blocked Runway Divert**| Advanced | Closing active runways, vectoring traffic to alternative airports. |
+| **8. Cascading Conflicts** | Advanced | Resolving severe intersecting arrival routes. |
+| **9. Storm Reroute Chaos** | Chaos 😈 | Extreme rerouting around active thunderstorms. |
+| **10. Heavy Traffic Stress** | Chaos 😈 | Maximum airspace density testing limit. |

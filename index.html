@@ -1,13 +1,88 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>hello</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Project Aegis ATC Simulator" />
+  <title>Project Aegis ATC</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header Bar -->
+    <header class="header" id="header">
+      <div class="header__left" style="display: flex; align-items: center; gap: 8px;">
+        <span class="header__title">⬡ Aegis ATC</span>
+        <button class="btn btn--secondary btn--small" id="btn-open-scenarios" style="padding: 4px 8px; font-size: 11px;">Missions</button>
+        <button class="btn btn--secondary btn--small" id="btn-export-scenario" style="padding: 4px 8px; font-size: 11px;" title="Export current mission seed / config">Export Mission</button>
+        <button class="btn btn--secondary btn--small" id="btn-export-state" style="padding: 4px 8px; font-size: 11px;" title="Export live full state snapshot">Save State</button>
+        <label for="import-file" class="btn btn--secondary btn--small" style="padding: 4px 8px; font-size: 11px; margin: 0; cursor: pointer;">Load File</label>
+        <input type="file" id="import-file" style="display: none;" accept=".json" />
+      </div>
+      <div class="header__center">
+        <div class="sim-controls" id="sim-controls">
+          <button class="btn btn--primary" id="btn-pause" title="Pause/Resume">▶</button>
+          <span class="sim-controls__speed" id="sim-speed">1x</span>
+          <button class="btn" id="btn-speed-up" title="Increase Speed">▶▶</button>
+          <button class="btn" id="btn-speed-down" title="Decrease Speed">◀◀</button>
+        </div>
+      </div>
+      <div class="header__status" id="header-status">
+        <span id="aircraft-count">AC: 0</span>
+        <span id="conflict-count">SEP: 0</span>
+        <span class="header__clock" id="sim-clock">00:00:00</span>
+        <span class="status-dot status-dot--active" id="status-indicator"></span>
+      </div>
+    </header>
+
+    <!-- Left Panel (Flight Strips) -->
+    <aside class="panel panel--left" id="left-panel">
+      <div class="panel__header">
+        <span class="panel__title">Flight Data</span>
+      </div>
+      <div class="panel__body" id="flight-strip-container">
+        <!-- Strips injected here -->
+      </div>
+    </aside>
+
+    <!-- Center Radar -->
+    <main class="radar-container" id="radar-container">
+      <div id="replay-banner" class="replay-banner" style="display: none;">
+        <span class="replay-banner__dot"></span> REPLAY MODE
+      </div>
+      <canvas id="radar-canvas"></canvas>
+      <div id="replay-bar" class="replay-bar" style="display: none;"></div>
+    </main>
+
+    <!-- Right Panel (ATC Controls) -->
+    <aside class="panel panel--right" id="control-panel">
+      <div class="panel__header">
+        <span class="panel__title">Selected Aircraft</span>
+      </div>
+      <div class="panel__body" id="control-panel-body">
+        <div class="empty-state">
+          <div class="empty-state__icon">◎</div>
+          <div>No aircraft selected</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Panel (Tabs) -->
+    <footer class="panel panel--bottom" id="bottom-panel">
+      <div class="tab-bar" id="tab-bar">
+        <div class="tab tab--active" data-tab="Comms">Comms</div>
+        <div class="tab" data-tab="Alerts">Alerts</div>
+        <div class="tab" data-tab="Weather">Weather</div>
+        <div class="tab" data-tab="Incidents">Incidents</div>
+        <div class="tab" data-tab="Stats">Stats</div>
+        <div class="tab" data-tab="Dev" style="color: #ffaa00;">Dev</div>
+      </div>
+      <div class="panel__body" id="bottom-panel-body">
+        <!-- Logs/Weather injected here -->
+      </div>
+    </footer>
+  </div>
+  <div id="scenario-launcher-modal" class="modal-overlay" style="display: none;"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
 </html>

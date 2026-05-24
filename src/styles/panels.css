@@ -1,0 +1,179 @@
+/* ============================================
+   Panel Component Styles
+   ============================================ */
+
+/* === Flight Strip === */
+.flight-strip {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-panel);
+  border-radius: var(--panel-radius);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-1);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-family: var(--font-data);
+}
+
+.flight-strip:hover {
+  background: var(--color-bg-hover);
+  border-color: var(--color-border-active);
+}
+
+.flight-strip--selected {
+  border-color: var(--color-primary);
+  background: rgba(0, 255, 136, 0.05);
+}
+
+.flight-strip--emergency {
+  border-color: var(--color-danger);
+  background: rgba(255, 51, 85, 0.05);
+}
+
+.flight-strip__callsign {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.flight-strip__type {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-left: var(--space-2);
+}
+
+.flight-strip__data {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.flight-strip__route {
+  font-size: var(--text-xs);
+  color: var(--color-secondary-dim);
+  margin-top: var(--space-1);
+}
+
+/* === Control Panel === */
+.control-group {
+  margin-bottom: var(--space-3);
+}
+
+.control-group__label {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--space-1);
+}
+
+.control-input {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--panel-radius);
+  color: var(--color-text-data);
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.control-input:focus {
+  border-color: var(--color-primary-dim);
+}
+
+.control-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* === Communications Log === */
+.comm-entry {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border-panel);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.comm-entry__time {
+  color: var(--color-text-muted);
+  margin-right: var(--space-2);
+}
+
+.comm-entry__from {
+  color: var(--color-secondary);
+  font-weight: 500;
+}
+
+.comm-entry__message {
+  color: var(--color-text-secondary);
+}
+
+.comm-entry--emergency {
+  color: var(--color-danger);
+  background: rgba(255, 51, 85, 0.08);
+  border-left: 3px solid var(--color-danger);
+  padding-left: calc(var(--space-2) - 3px);
+}
+
+.comm-entry--emergency .comm-entry__message {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+/* === Bottom Panel Tabs === */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  background: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--color-border-panel);
+}
+
+.tab {
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition-fast);
+}
+
+.tab:hover {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-hover);
+}
+
+.tab--active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+/* === No Selection State === */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-text-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  gap: var(--space-2);
+}
+
+.empty-state__icon {
+  font-size: var(--text-2xl);
+  opacity: 0.3;
+}
